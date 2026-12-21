@@ -1,0 +1,51 @@
+.tg-auth-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background: var(--bg, #0f1117);
+  padding: 16px;
+}
+
+.tg-auth-card {
+  background: var(--card, #161b22);
+  border: 1px solid var(--border, #30363d);
+  border-radius: var(--radius-lg, 12px);
+  padding: 32px;
+  width: 100%;
+  max-width: 380px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  text-align: center;
+}
+
+.tg-auth-card h1 {
+  color: var(--accent-text, #58a6ff);
+  font-size: 22px;
+}
+
+.tg-auth-card__hint {
+  color: var(--text-muted, #8b949e);
+  font-size: 14px;
+}
+
+.tg-auth-card__loading {
+  display: flex;
+  justify-content: center;
+  padding: 8px 0;
+}
+
+.tg-auth-card__error {
+  background: var(--red-dim, #3d1f1f);
+  border: 1px solid var(--red, #f85149);
+  color: var(--red, #f85149);
+  padding: 8px 12px;
+  border-radius: var(--radius-sm, 6px);
+  font-size: 13px;
+}
+
+.tg-auth-card .btn {
+  margin-top: 8px;
+  align-self: center; /* карточка — flex-колонка: без этого кнопка уезжает влево */
+}

@@ -1,0 +1,95 @@
+name: spacehub
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: spacehub
+      POSTGRES_USER: spacehub
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Run python init_demo.py}
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U spacehub -d spacehub"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+
+  backend:
+    build: ./backend
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment: &app-env
+      DEMO_MODE: "1"
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:?Run python init_demo.py}
+      ACS_WEBHOOK_SECRET: ${ACS_WEBHOOK_SECRET:-}
+      MONITOR_TOKEN: ${MONITOR_TOKEN:-}
+      CELERY_BROKER_URL: redis://redis:6379/1
+      SECRET_KEY: ${SECRET_KEY:?Run python init_demo.py}
+      DB_HOST: db
+      DB_PASSWORD: ${DB_PASSWORD:?Run python init_demo.py}
+      REDIS_URL: redis://redis:6379/0
+      ALLOWED_HOSTS: localhost,127.0.0.1,backend
+      DEBUG: "1"
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      BOT_USERNAME: ${BOT_USERNAME:-}
+      BOT_TOKEN: ${BOT_TOKEN:-}
+      BOT_INTERNAL_SECRET: ${BOT_INTERNAL_SECRET:-}
+    volumes:
+      - uploads:/app/media
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/news/')"]
+      interval: 4s
+      timeout: 3s
+      retries: 30
+
+  worker:
+    build: ./backend
+    command: celery -A core worker -l INFO --concurrency=2
+    environment: *app-env
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  beat:
+    build: ./backend
+    command: celery -A core beat -l INFO --schedule=/tmp/spacehub-schedule
+    environment: *app-env
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:5173:5173"
+    environment:
+      API_ORIGIN: http://backend:8000
+      VITE_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      VITE_BOT_USERNAME: ${BOT_USERNAME:-}
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  bot:
+    build: ./bot
+    profiles: [telegram]
+    environment:
+      BOT_TOKEN: ${BOT_TOKEN:-}
+      BOT_INTERNAL_SECRET: ${BOT_INTERNAL_SECRET:-}
+      WEBAPP_URL: ${FRONTEND_URL:-}
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  database:
+  uploads:

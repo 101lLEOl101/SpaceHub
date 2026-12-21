@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link id="favicon" rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>SpaceHub</title>
+    <script>
+      // Telegram WebApp SDK грузим только если страница открыта из Mini App.
+      // Маркер — `tgWebApp*` в URL hash/search (Telegram добавляет initData в
+      // URL fragment при открытии Mini App). Для обычных браузерных юзеров SDK
+      // не нужен и тормозит первую загрузку (внешний CDN + render-blocking).
+      // window.__tgSdkReady — Promise, который резолвится когда SDK либо
+      // загружен, либо решено не грузить.
+      (function () {
+        var loc = window.location;
+        var marker = "tgWebApp";
+        var inTelegram =
+          (loc.hash || "").indexOf(marker) !== -1 ||
+          (loc.search || "").indexOf(marker) !== -1;
+        if (!inTelegram) {
+          window.__tgSdkReady = Promise.resolve();
+          return;
+        }
+        // initData сохраняем сразу, из URL: вход в Mini App не должен ждать SDK
+        // с telegram.org — см. src/utils/telegram.ts.
+        try {
+          var m = /(?:^|[#?&])tgWebAppData=([^&]*)/.exec(loc.hash) ||
+            /(?:^|[#?&])tgWebAppData=([^&]*)/.exec(loc.search);
+          if (m && m[1]) {
+            sessionStorage.setItem(
+              "spacehub:tgInitData", decodeURIComponent(m[1].replace(/\+/g, "%20"))
+            );
+          }
+        } catch (e) { /* sessionStorage недоступен — останется SDK */ }
+        window.__tgSdkReady = new Promise(function (resolve) {
+          var s = document.createElement("script");
+          s.src = "https://telegram.org/js/telegram-web-app.js";
+          s.async = true;
+          s.onload = function () { resolve(); };
+          s.onerror = function () { resolve(); }; // не зависаем при сетевой ошибке
+          document.head.appendChild(s);
+          // Safety timeout: если CDN telegram.org медленный/недоступен —
+          // через 5с продолжаем без SDK (UI всё равно деградирует gracefully).
+          setTimeout(resolve, 5000);
+        });
+      })();
+    </script>
+    <script>
+      // Инициализация темы до mount React — предотвращает мигание неправильной темы.
+      (function () {
+        try {
+          var saved = localStorage.getItem("spacehub:theme");
+          var theme = saved === "light" || saved === "dark"
+            ? saved
+            : (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+          if (theme === "light") document.documentElement.classList.add("light");
+        } catch (e) { /* localStorage недоступен — оставляем тёмную тему по умолчанию */ }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

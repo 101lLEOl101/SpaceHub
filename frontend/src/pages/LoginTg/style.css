@@ -1,0 +1,44 @@
+.login-tg-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background: #0f1117;
+  padding: 16px;
+}
+
+.login-tg-card {
+  background: #161b22;
+  border: 1px solid #30363d;
+  border-radius: 12px;
+  padding: 32px;
+  width: 100%;
+  max-width: 380px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  text-align: center;
+}
+
+.login-tg-card h1 {
+  color: #58a6ff;
+  font-size: 22px;
+}
+
+.login-tg-card__hint {
+  color: #8b949e;
+  font-size: 14px;
+}
+
+.login-tg-card__error {
+  background: #3d1f1f;
+  border: 1px solid #f85149;
+  color: #f85149;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.login-tg-card .btn {
+  margin-top: 8px;
+}

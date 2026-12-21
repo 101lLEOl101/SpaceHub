@@ -1,0 +1,682 @@
+/* ─── Глобальный сброс + токены ───────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  /* Поверхности */
+  --bg:        #09090e;
+  --surface:   #111119;
+  --card:      #14141e;
+  --elevated:  #1c1c2c;
+
+  /* Границы */
+  --border:        rgba(255 255 255 / 0.08);
+  --border-strong: rgba(255 255 255 / 0.14);
+
+  /* Акцент — индиго/фиолетовый */
+  --accent:        oklch(0.62 0.22 272);
+  --accent-hover:  oklch(0.68 0.20 272);
+  --accent-dim:    oklch(0.62 0.22 272 / 0.15);
+  --accent-glow:   oklch(0.62 0.22 272 / 0.25);
+  --accent-text:   oklch(0.80 0.15 272);
+
+  /* Семантика */
+  --green:     oklch(0.62 0.18 152);
+  --green-dim: oklch(0.62 0.18 152 / 0.14);
+  --red:       oklch(0.62 0.22 22);
+  --red-dim:   oklch(0.62 0.22 22 / 0.14);
+  --yellow:    oklch(0.74 0.16 85);
+  --yellow-dim:oklch(0.74 0.16 85 / 0.12);
+
+  /* Текст */
+  --text:        #e8e8f2;
+  --text-muted:  #7878a0;
+  --text-subtle: #4a4a68;
+
+  /* Радиусы */
+  --radius:    10px;
+  --radius-sm: 6px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+
+  /* Тени */
+  --shadow-sm:   0 1px 4px rgb(0 0 0 / 0.4);
+  --shadow-card: 0 2px 8px rgb(0 0 0 / 0.5);
+  --shadow-lift: 0 6px 20px rgb(0 0 0 / 0.55), 0 0 0 1px var(--accent-glow);
+
+  /* Шрифты */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+}
+
+:root.light {
+  --bg:        oklch(0.97 0.005 272);
+  --surface:   #ffffff;
+  --card:      #ffffff;
+  --elevated:  oklch(0.94 0.008 272);
+
+  --border:        rgba(0 0 0 / 0.07);
+  --border-strong: rgba(0 0 0 / 0.13);
+
+  --accent:        oklch(0.52 0.23 272);
+  --accent-hover:  oklch(0.46 0.23 272);
+  --accent-dim:    oklch(0.52 0.23 272 / 0.09);
+  --accent-glow:   oklch(0.52 0.23 272 / 0.18);
+  --accent-text:   oklch(0.44 0.22 272);
+
+  --green:     oklch(0.45 0.17 155);
+  --green-dim: oklch(0.45 0.17 155 / 0.09);
+  --red:       oklch(0.48 0.21 20);
+  --red-dim:   oklch(0.48 0.21 20 / 0.09);
+  --yellow:    oklch(0.52 0.14 88);
+  --yellow-dim:oklch(0.52 0.14 88 / 0.09);
+
+  --text:        oklch(0.14 0.02 272);
+  --text-muted:  oklch(0.45 0.05 272);
+  --text-subtle: oklch(0.70 0.03 272);
+
+  --shadow-sm:   0 1px 4px rgb(0 0 0 / 0.07);
+  --shadow-card: 0 2px 10px rgb(0 0 0 / 0.09);
+  --shadow-lift: 0 8px 24px rgb(0 0 0 / 0.11), 0 0 0 1px var(--accent-glow);
+}
+
+html { background: var(--bg); }
+
+body {
+  font-family: var(--font-sans);
+  background: transparent;
+  color: var(--text);
+  min-height: 100vh;
+  position: relative;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  transition: background 0.2s, color 0.2s;
+}
+
+/* ─── Global background grid (auto on every page) ─────────────────────── */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    radial-gradient(ellipse 60% 55% at 50% 0%, var(--accent-glow) 0%, transparent 60%),
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: auto, 56px 56px, 56px 56px;
+  opacity: 0.55;
+  pointer-events: none;
+  mask-image: radial-gradient(ellipse 80% 75% at 50% 15%, black 0%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 75% at 50% 15%, black 0%, transparent 80%);
+}
+:root.light body::before { opacity: 0.75; }
+
+h1, h2, h3, h4 { letter-spacing: -0.01em; }
+h1 { font-size: 32px; font-weight: 700; }
+h2 { font-size: 24px; font-weight: 600; }
+h3 { font-size: 18px; font-weight: 600; }
+h4 { font-size: 15px; font-weight: 600; }
+a { color: inherit; }
+
+::selection { background: var(--accent-dim); color: var(--text); }
+
+/* ─── Layout shell ───────────────────────────────────────────────────── */
+.layout {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  z-index: 1;
+}
+
+.main {
+  flex: 1;
+  padding: 32px 24px 48px;
+  max-width: 980px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+@media (max-width: 600px) {
+  .main {
+    padding: 20px 16px;
+    /* Нижний паддинг под высоту mobile-nav + safe-area. */
+    padding-bottom: calc(80px + env(safe-area-inset-bottom));
+  }
+}
+
+.page-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  color: var(--text-muted);
+  font-size: 14px;
+  letter-spacing: 0.05em;
+}
+
+/* ─── Header ─────────────────────────────────────────────────────────── */
+.header {
+  display: block;
+  padding: 0;
+  height: 56px;
+  background: color-mix(in srgb, var(--surface) 75%, transparent);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.header__inner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 100%;
+  padding: 0 24px;
+  position: relative;
+}
+
+.header__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--accent-text);
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+.header__brand::before {
+  content: "";
+  width: 24px;
+  height: 24px;
+  background: url("/favicon.svg") center/contain no-repeat;
+  filter:
+    drop-shadow(0 0 1px var(--accent))
+    drop-shadow(0 0 4px var(--accent-glow))
+    drop-shadow(0 0 10px var(--accent-glow));
+  flex-shrink: 0;
+}
+:root.light .header__brand::before {
+  background-image: url("/favicon.svg");
+}
+
+.header__nav {
+  /* Центрирование В ПОТОКЕ (auto-margins), а не absolute по центру экрана:
+     со staff-пунктом «Админка» (4 ссылки) absolute-nav налезал на ник справа
+     на средних ширинах. Поток гарантирует отсутствие наложения при любой
+     длине ника, ценой «почти-центра» вместо математического центра. */
+  display: flex;
+  gap: 4px;
+  margin: 0 auto;
+  padding: 0 8px;
+}
+.header__nav a {
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 14px;
+  padding: 7px 14px;
+  border-radius: var(--radius-sm);
+  transition: color 0.15s, background 0.15s;
+}
+.header__nav a:hover {
+  color: var(--text);
+  background: rgba(255 255 255 / 0.04);
+}
+.header__nav a.active {
+  color: var(--accent-text);
+  background: var(--accent-dim);
+}
+:root.light .header__nav a:hover { background: rgba(0 0 0 / 0.04); }
+
+/* Спейсер больше не растягивается: место между nav и резидентом раздают
+   auto-margins самого nav (flex-grow съедал бы их и прижимал nav к бренду) */
+.header__spacer { flex: 0; }
+
+.header__user {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0; /* разрешаем ужиматься — иначе ник выталкивается за край */
+  flex-shrink: 0;
+}
+.header__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.header__username {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-muted);
+  text-decoration: none;
+  padding: 6px 10px 6px 6px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  transition: color 0.15s, background 0.15s;
+  /* Длинные ники не раздувают правый блок */
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.header__username:hover,
+.header__username.active {
+  color: var(--text);
+  background: rgba(255 255 255 / 0.04);
+}
+:root.light .header__username:hover,
+:root.light .header__username.active { background: rgba(0 0 0 / 0.04); }
+.header__avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent-dim);
+  color: var(--accent-text);
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.theme-btn {
+  background: none;
+  border: 1px solid var(--border-strong);
+  color: var(--text-muted);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  flex-shrink: 0;
+}
+.theme-btn:hover {
+  background: var(--accent-dim);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+.theme-btn svg { width: 14px; height: 14px; }
+
+/* Промежуточные ширины (nav ещё в шапке, MobileNav ещё не появился):
+   4 пункта nav + полный ник не влезают → ник сжимается до аватара,
+   ссылки чуть плотнее. */
+@media (min-width: 601px) and (max-width: 800px) {
+  .header__nav a { padding: 7px 10px; font-size: 13.5px; }
+  .header__name { display: none; }
+}
+
+@media (max-width: 600px) {
+  .header { height: 52px; }
+  .header__inner { padding: 0 16px; }
+  /* Nav-ссылки на узком экране дублируются в нижнем MobileNav, в шапке
+     остаются только бренд + username (вход в профиль) + ThemeToggle. */
+  .header__nav { display: none; }
+  /* Nav скрыт → его auto-margins не работают: прижимаем резидент-блок вправо */
+  .header__user { margin-left: auto; }
+  /* На совсем узких экранах ограничиваем имя, чтобы не упиралось в кнопку темы */
+  .header__username { max-width: 40vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+/* ─── Mobile bottom navigation ──────────────────────────────────────── */
+.mobile-nav {
+  display: none;
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  z-index: 90;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-top: 1px solid var(--border);
+  padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+}
+.mobile-nav__inner {
+  display: grid;
+  /* auto-fit: 4 пункта у обычного резидента, 5 у staff (появляется «Админка») */
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 4px;
+  max-width: 480px;
+  margin: 0 auto;
+}
+.mobile-nav a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 4px;
+  text-decoration: none;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 500;
+  border-radius: var(--radius-sm);
+  transition: color 0.15s, background 0.15s;
+}
+.mobile-nav a.active { color: var(--accent-text); background: var(--accent-dim); }
+.mobile-nav a svg { width: 20px; height: 20px; stroke-width: 1.7; }
+
+@media (max-width: 600px) {
+  .mobile-nav { display: block; }
+}
+
+/* ─── Buttons ───────────────────────────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  padding: 9px 20px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  font-family: inherit;
+  transition: background 0.18s, box-shadow 0.18s, transform 0.12s;
+  text-decoration: none;
+  white-space: nowrap;
+  width: fit-content;
+}
+.btn:hover:not(:disabled) {
+  background: var(--accent-hover);
+  box-shadow: 0 0 0 3px var(--accent-dim);
+  transform: translateY(-1px);
+}
+.btn:active:not(:disabled) { transform: translateY(0); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.btn--small { padding: 6px 14px; font-size: 13px; }
+.btn--large { padding: 12px 26px; font-size: 15px; }
+.btn--block { width: 100%; }
+
+.btn--ghost {
+  background: transparent;
+  border: 1px solid var(--border-strong);
+  color: var(--text-muted);
+  padding: 7px 16px;
+}
+.btn--ghost:hover:not(:disabled) {
+  background: transparent;
+  border-color: var(--text-muted);
+  color: var(--text);
+  box-shadow: none;
+}
+
+.btn--danger-ghost {
+  background: transparent;
+  border: 1px solid var(--border-strong);
+  color: var(--text-muted);
+}
+.btn--danger-ghost:hover:not(:disabled) {
+  /* фон явно: иначе .btn:hover красил его акцентом — синяя кнопка с красной рамкой */
+  background: var(--red-dim);
+  border-color: color-mix(in srgb, var(--red) 55%, transparent);
+  color: var(--red);
+  box-shadow: none;
+}
+.btn .trash-ico { width: 14px; height: 14px; flex-shrink: 0; }
+
+.btn--google {
+  background: #1f1f29;
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  font-weight: 500;
+}
+.btn--google:hover:not(:disabled) {
+  background: #25252f;
+  border-color: var(--border-strong);
+  box-shadow: none;
+}
+:root.light .btn--google { background: #ffffff; color: #1f1f29; }
+:root.light .btn--google:hover:not(:disabled) { background: #f6f6fa; }
+.btn--google svg { width: 16px; height: 16px; }
+
+/* ─── Inputs ────────────────────────────────────────────────────────── */
+.input,
+input[type="text"].input,
+input[type="email"].input,
+input[type="password"].input {
+  display: block;
+  width: 100%;
+  padding: 11px 14px;
+  background: var(--elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-size: 14px;
+  font-family: inherit;
+  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+}
+.input::placeholder { color: var(--text-subtle); }
+.input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-dim);
+}
+.input:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.field__label {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+.field__hint {
+  font-size: 12px;
+  color: var(--text-subtle);
+  line-height: 1.5;
+}
+
+/* ─── Chips / filters ───────────────────────────────────────────────── */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--elevated);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: inherit;
+}
+.chip:hover {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+.chip--active {
+  background: var(--accent-dim);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--elevated);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: lowercase;
+  border: 1px solid var(--border);
+}
+.tag--accent  { background: var(--accent-dim);  color: var(--accent-text); border-color: transparent; }
+.tag--green   { background: var(--green-dim);   color: var(--green);       border-color: transparent; }
+.tag--yellow  { background: var(--yellow-dim);  color: var(--yellow);      border-color: transparent; }
+.tag--red     { background: var(--red-dim);     color: var(--red);         border-color: transparent; }
+
+/* ─── Cards ─────────────────────────────────────────────────────────── */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  box-shadow: var(--shadow-card);
+}
+
+.section {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  margin-bottom: 20px;
+}
+.section h3 {
+  margin-bottom: 6px;
+}
+.section__hint {
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.55;
+  margin-bottom: 16px;
+}
+
+/* ─── Toast / message inline ────────────────────────────────────────── */
+.msg {
+  font-size: 13px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  line-height: 1.5;
+}
+.msg--ok  { background: var(--green-dim); color: var(--green); border-color: color-mix(in srgb, var(--green) 30%, transparent); }
+.msg--err { background: var(--red-dim);   color: var(--red);   border-color: color-mix(in srgb, var(--red) 30%, transparent); }
+.msg--info{ background: var(--accent-dim); color: var(--accent-text); border-color: color-mix(in srgb, var(--accent) 30%, transparent); }
+
+/* ─── Linked indicator (Profile) ────────────────────────────────────── */
+.linked-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  color: var(--text);
+}
+.linked-row__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--green) 50%, transparent);
+}
+.linked-row__spacer { flex: 1; }
+
+/* ─── Page utilities ────────────────────────────────────────────────── */
+.page-title {
+  margin-bottom: 24px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.page-title__hint {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-subtle);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin: 4px 0;
+}
+.divider::before,
+.divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* ─── Password strength meter ───────────────────────────────────────── */
+.pw-strength {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  margin-top: 4px;
+}
+.pw-strength__bar {
+  height: 4px;
+  border-radius: 4px;
+  background: var(--border);
+  transition: background 0.18s;
+}
+.pw-strength__label {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 6px;
+}
+/* Per-score colors — bars и label синхронно подсвечиваются. */
+.pw-strength[data-score="0"] .pw-strength__bar.on,
+.pw-strength[data-score="1"] .pw-strength__bar.on { background: var(--red); }
+.pw-strength[data-score="2"] .pw-strength__bar.on { background: var(--yellow); }
+.pw-strength[data-score="3"] .pw-strength__bar.on,
+.pw-strength[data-score="4"] .pw-strength__bar.on { background: var(--green); }
+
+.pw-strength__label[data-score="0"],
+.pw-strength__label[data-score="1"] { color: var(--red); }
+.pw-strength__label[data-score="2"] { color: var(--yellow); }
+.pw-strength__label[data-score="3"],
+.pw-strength__label[data-score="4"] { color: var(--green); }
+
+/* ─── Brand mark (auth pages) ───────────────────────────────────────── */
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+.brand-mark__dot {
+  width: 36px;
+  height: 36px;
+  background: url("/favicon.svg") center/contain no-repeat;
+  filter: drop-shadow(0 0 12px var(--accent-glow));
+  flex-shrink: 0;
+}
+:root.light .brand-mark__dot {
+  background-image: url("/favicon.svg");
+}
+
+/* ─── Telegram WebApp (Mini App) ────────────────────────────────────────
+   Переключение «slim header + MobileNav vs full header» теперь делается
+   чисто через @media (max-width: 600px) выше. Mini App webview почти
+   всегда узкий, а в desktop Telegram (>600px) показывается полный UI как
+   в обычном браузере. Класс `is-tg-webapp` ставится в main.tsx, но
+   используется только для синхронизации темы с TG (см. main.tsx),
+   layout-логику не трогает. */
+.msg--warn { background: var(--yellow-dim); color: var(--yellow); border-color: color-mix(in srgb, var(--yellow) 30%, transparent); }
