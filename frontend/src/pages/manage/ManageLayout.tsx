@@ -158,7 +158,7 @@ const NAV_MAIN: NavItem[] = [
 ];
 
 const NAV_SYNC: NavItem[] = [
-  { to: "/manage/acs", label: "СКУД", icon: "sync", alertKey: "acsIssues" },
+  { to: "/manage/acs", label: "Сверка пропусков", icon: "sync", alertKey: "acsIssues" },
   { to: "/manage/monitoring", label: "Мониторинг", icon: "pulse" },
 ];
 

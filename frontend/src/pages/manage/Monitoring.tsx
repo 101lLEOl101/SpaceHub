@@ -243,7 +243,7 @@ function TerminalDrawer({
           <div className="form-grid form-grid--one">
             {err && <div className="msg msg--err">{err}</div>}
             <div className="mon-panelbox">
-              <span className="field__label">Из панели СКУД</span>
+              <span className="field__label">Данные контроллера</span>
               <dl>
                 <dt>Адрес</dt>
                 <dd><code>{terminal.key}</code></dd>
@@ -363,7 +363,7 @@ export default function Monitoring() {
         <div className="msg msg--warn" style={{ marginBottom: 14 }}>
           {data.last_report_at
             ? `Монитор молчит с ${new Date(data.last_report_at).toLocaleString("ru-RU")} — статусы ниже могут быть устаревшими.`
-            : "От монитора ещё не было ни одного отчёта. Статус филиалов — только из панели СКУД."}
+            : "От монитора ещё не было ни одного отчёта. Статус филиалов — только от контроллера."}
         </div>
       )}
       {data?.panel_error && (

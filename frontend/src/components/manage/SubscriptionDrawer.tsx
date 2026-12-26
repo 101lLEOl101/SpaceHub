@@ -235,7 +235,7 @@ export default function SubscriptionDrawer({ subId, onClose, onChanged }: Props)
           ))}
 
           {(sub.panel_usernames ?? []).length > 0 && (
-            <Collapsible title="СКУД" meta="живые данные панели" defaultOpen>
+            <Collapsible title="QR-пропуска на входе" meta="данные контроллера" defaultOpen>
               <PanelBlock usernames={sub.panel_usernames!} />
             </Collapsible>
           )}

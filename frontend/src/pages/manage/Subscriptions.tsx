@@ -239,7 +239,7 @@ export default function Subscriptions() {
           active={s.is_active}
           onLabel="активен"
           offLabel="выключен"
-          title="Выключение = резидент DISABLED в СКУД; ключи и ссылка сохраняются."
+          title="Выключение абонемента приостановит доступ по всем его пропускам."
           confirmText={(next) =>
             next
               ? `Включить абонемент «${s.name}»?`

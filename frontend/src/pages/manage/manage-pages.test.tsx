@@ -235,7 +235,7 @@ vi.mock("../../api/manage/acs", async (importOriginal) => {
 });
 
 import Groups from "./Groups";
-import СКУД from "./AccessControl";
+import AccessControl from "./AccessControl";
 import Plans from "./Plans";
 import Subscriptions from "./Subscriptions";
 import Users from "./Users";
@@ -304,7 +304,7 @@ describe("manage pages (smoke)", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Удалить резидента" }));
     dialog = await screen.findByRole("alertdialog");
-    const box = within(dialog).getByRole("checkbox", { name: /Удалить и его абонемента \(2\)/ });
+    const box = within(dialog).getByRole("checkbox", { name: /Удалить и его абонементы \(2\)/ });
     expect(box).toBeChecked();
     fireEvent.click(box);
     fireEvent.click(within(dialog).getByRole("button", { name: "Удалить" }));
@@ -414,29 +414,33 @@ describe("manage pages (smoke)", () => {
     expect(screen.getByRole("link", { name: "Подробнее →" })).toHaveAttribute("href", "/manage/monitoring");
   });
 
-  it("СКУД: по умолчанию только расхождения, точечный «Подтянуть»", async () => {
+  it("Сверка пропусков — по умолчанию только расхождения, точечный «Обновить SpaceHub»", async () => {
     const { acsApi } = await import("../../api/manage/acs");
-    wrap(<СКУД />);
+    wrap(<AccessControl />);
     expect(await screen.findByText("eva_pass")).toBeInTheDocument();
     expect(screen.getByText("newbie")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Сверка QR-пропусков" })).toBeVisible();
+    fireEvent.click(screen.getByText("Как читать сверку и что изменят кнопки"));
+    expect(screen.getByText(/Система контроля и управления доступом/)).toBeVisible();
+    expect(screen.getByRole("link", { name: "«Пропуска»" })).toHaveAttribute("href", "/manage/passes");
 
     expect(screen.queryByText("fine_user")).not.toBeInTheDocument();
 
     expect(screen.getByRole("button", { name: "+ Завести в SpaceHub" })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Подтянуть" }));
+    fireEvent.click(screen.getByRole("button", { name: "Обновить SpaceHub" }));
     await waitFor(() =>
       expect(acsApi.sync).toHaveBeenCalledWith({ usernames: ["newbie"], push: false }),
     );
     expect(await screen.findByText(/создано 1/)).toBeInTheDocument();
   });
 
-  it("СКУД: конфликт решается кнопкой в строке", async () => {
+  it("Сверка пропусков — конфликт решается кнопкой в строке", async () => {
     const { acsApi } = await import("../../api/manage/acs");
     vi.mocked(acsApi.sync).mockClear();
     const confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(true);
-    wrap(<СКУД />);
+    wrap(<AccessControl />);
     expect(await screen.findByText(/абонемент в SpaceHub выключен/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "как в панели" }));
+    fireEvent.click(screen.getByRole("button", { name: "как в контроллере" }));
     await waitFor(() =>
       expect(acsApi.sync).toHaveBeenCalledWith({
         usernames: ["eva_pass"],

@@ -153,16 +153,16 @@ export default function Groups() {
     },
     {
       key: "panel",
-      label: "Тип панели",
+      label: "Способ входа",
       filter: {
         kind: "select",
         options: [
-          { value: "acs", label: "СКУД" },
-          { value: "carddesk", label: "Карты" },
+          { value: "acs", label: "QR-пропуска" },
+          { value: "carddesk", label: "Карты RFID" },
           { value: "manual", label: "Вручную" },
         ],
       },
-      render: (s) => <span className="mono">{s.panel_type === "acs" ? "СКУД" : s.panel_type === "carddesk" ? "Карты" : "Вручную"}</span>,
+      render: (s) => <ProtocolBadge protocol={protocolOf(s.panel_type)} />,
     },
     {
       key: "tag",
@@ -172,11 +172,6 @@ export default function Groups() {
       render: (s) => (
         <span className="mono dim">{s.external_code || s.site}</span>
       ),
-    },
-    {
-      key: "proto",
-      label: "Способ входа",
-      render: (s) => <ProtocolBadge protocol={protocolOf(s.panel_type)} />,
     },
     {
       key: "subs",
@@ -332,9 +327,9 @@ export default function Groups() {
               />
             )}
           </Field>
-          <Field label="Тип панели (фиксирован)">
+          <Field label="Способ входа (нельзя изменить)">
             {(id) => (
-              <input id={id} className="input mono" type="text" value={edit.panel_type} disabled />
+              <input id={id} className="input mono" type="text" value={edit.panel_type === "acs" ? "QR-пропуск" : edit.panel_type === "carddesk" ? "Карта RFID" : "Вручную"} disabled />
             )}
           </Field>
           <Field label="Филиал">
@@ -348,7 +343,7 @@ export default function Groups() {
               />
             )}
           </Field>
-          <Field label="Код группы СКУД">
+          <Field label="Код группы в контроллере">
             {(id) => (
               <input
                 id={id}
@@ -409,7 +404,7 @@ export default function Groups() {
           Для мобильного пропуска укажите уникальный код группы в системе контроля доступа.
         </div>
         <div className="form-grid form-grid--one">
-          <Field label="Тип панели" group>
+          <Field label="Способ входа" group>
             {() => (
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                 {(["acs", "carddesk"] as PanelType[]).map((pt) => (
@@ -449,7 +444,7 @@ export default function Groups() {
               />
             )}
           </Field>
-          <Field label="Код группы СКУД">
+          <Field label="Код группы в контроллере">
             {(id) => (
               <input
                 id={id}

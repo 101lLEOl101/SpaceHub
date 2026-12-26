@@ -22,6 +22,10 @@ export function IssueTag({ code }: { code: AcsIssue }) {
   );
 }
 
+const STATUS_LABEL: Record<string, string> = {
+  ACTIVE: "активен", DISABLED: "выключен", LIMITED: "лимит исчерпан", EXPIRED: "срок истёк",
+};
+
 const STATUS_TONE: Record<string, string> = {
   ACTIVE: "green",
   DISABLED: "gray",
@@ -32,12 +36,12 @@ const STATUS_TONE: Record<string, string> = {
 
 export function PanelStatus({ row }: { row: AcsRow }) {
   if (!row.panel) {
-    return <span className="pill pill--red">нет в панели</span>;
+    return <span className="pill pill--red">нет в контроллере</span>;
   }
   const st = row.panel.status || "—";
   return (
     <div className="acs-status">
-      <span className={`pill pill--${STATUS_TONE[st] ?? "gray"}`}>{st.toLowerCase()}</span>
+      <span className={`pill pill--${STATUS_TONE[st] ?? "gray"}`}>{STATUS_LABEL[st] ?? st}</span>
       {row.issues.includes("status") && row.config_active != null && (
         <small className="dim">в SpaceHub: {row.config_active ? "активен" : "выключен"}</small>
       )}
@@ -46,9 +50,9 @@ export function PanelStatus({ row }: { row: AcsRow }) {
 }
 
 const WHERE_TITLE = {
-  both: "есть и в панели, и в SpaceHub",
-  panel: "только в панели (ручная правка в СКУД)",
-  db: "только в SpaceHub — в панели у резидента нет",
+  both: "есть и в контроллере, и в SpaceHub",
+  panel: "только в контроллере",
+  db: "только в SpaceHub — в контроллере у резидента нет",
 };
 
 export function GroupChips({ groups }: { groups: AcsGroupRef[] }) {
@@ -62,7 +66,7 @@ export function GroupChips({ groups }: { groups: AcsGroupRef[] }) {
           title={WHERE_TITLE[q.where] + (q.zone_id == null ? "; в SpaceHub не заведён" : "")}
         >
           {q.name}
-          {q.where === "panel" && <em>панель</em>}
+          {q.where === "panel" && <em>контроллер</em>}
           {q.where === "db" && <em>SpaceHub</em>}
         </span>
       ))}
@@ -83,14 +87,14 @@ export function PanelBlock({ usernames }: { usernames: string[] }) {
     acsApi
       .rows(key.split(","))
       .then((d) => setRows(d.rows))
-      .catch((e) => setError(errText(e, "Панель не ответила")));
+      .catch((e) => setError(errText(e, "Контроллер не ответил")));
   }, [key]);
 
   if (!key) return null;
   if (error) return <div className="msg msg--err">{error}</div>;
-  if (!rows) return <p className="section__hint">Спрашиваю панель…</p>;
+  if (!rows) return <p className="section__hint">Запрашиваю данные контроллера…</p>;
   if (!rows.length) {
-    return <p className="section__hint">Пропуск неактивен и в панели его нет — это норма после revoke.</p>;
+    return <p className="section__hint">В контроллере нет активного пропуска. Так бывает после отзыва.</p>;
   }
   return (
     <>
@@ -98,7 +102,7 @@ export function PanelBlock({ usernames }: { usernames: string[] }) {
         <div key={r.username} className="acs-panel">
           <dl className="acs-facts">
             <div>
-              <dt>Username</dt>
+              <dt>Пропуск</dt>
               <dd className="mono">{r.username}</dd>
             </div>
             <div>
@@ -131,7 +135,7 @@ export function PanelBlock({ usernames }: { usernames: string[] }) {
             </div>
           ) : (
             <span className="tag tag--green" style={{ marginTop: 10 }}>
-              совпадает с панелью
+              совпадает с контроллером
             </span>
           )}
         </div>
@@ -142,21 +146,21 @@ export function PanelBlock({ usernames }: { usernames: string[] }) {
 
 
 const DIR_META = {
-  pull: { arrow: "←", label: "из панели", tone: "accent" },
-  push: { arrow: "→", label: "в панель", tone: "purple" },
-  merge: { arrow: "⇄", label: "слить", tone: "accent" },
+  pull: { arrow: "←", label: "В SpaceHub", tone: "accent" },
+  push: { arrow: "→", label: "В контроллер", tone: "purple" },
+  merge: { arrow: "⇄", label: "Объединить", tone: "accent" },
   conflict: { arrow: "⚠", label: "конфликт", tone: "red" },
 } as const;
 
 const REASON_TEXT = {
   both_changed: "поменяли обе стороны",
-  sub_inactive: "в панели включён, а абонемент в SpaceHub выключен",
+  sub_inactive: "в контроллере включён, а абонемент в SpaceHub выключен",
 };
 
 function describe(ch: AcsSyncChange, groupName: (uuid: string) => string): string {
   if (ch.field === "active") {
-    const v = (x: unknown) => (x ? "вкл" : "выкл");
-    if (ch.direction === "conflict") return `SpaceHub: ${v(ch.spacehub)}, панель: ${v(ch.panel)}`;
+    const v = (x: unknown) => (x ? "активен" : "выключен");
+    if (ch.direction === "conflict") return `SpaceHub: ${v(ch.spacehub)}, контроллер: ${v(ch.panel)}`;
     return `статус → ${v(ch.result)}`;
   }
   const result = (ch.result ?? []) as string[];
@@ -204,7 +208,7 @@ export function SyncPlanCell({
                     type="button"
                     className="btn btn--ghost btn--small"
                     disabled={disabled}
-                    title="Отправить значение SpaceHub в панель"
+                    title="Отправить значение SpaceHub в контроллер"
                     onClick={() => onResolve(ch.field, "spacehub")}
                   >
                     как в SpaceHub
@@ -213,10 +217,10 @@ export function SyncPlanCell({
                     type="button"
                     className="btn btn--ghost btn--small"
                     disabled={disabled}
-                    title="Записать значение панели в SpaceHub"
+                    title="Записать значение контроллера в SpaceHub"
                     onClick={() => onResolve(ch.field, "panel")}
                   >
-                    как в панели
+                    как в контроллере
                   </button>
                 </span>
               </>
