@@ -2,8 +2,6 @@
 
 SpaceHub помогает администратору сети коворкингов выдавать абонементы, учитывать время посещений и отслеживать неисправности на входе. В личном кабинете резидент выбирает абонемент, видит остаток часов и узнаёт, через какой вход можно пройти с QR-кодом или картой RFID.
 
-**Автор** · [101lLEOl101](https://github.com/101lLEOl101)
-
 **Стек** · Python 3.12 · Django REST Framework · PostgreSQL · Redis · Celery · Channels · React · TypeScript · aiogram
 
 ![Обзор сети коворкингов в SpaceHub](docs/overview.png)
