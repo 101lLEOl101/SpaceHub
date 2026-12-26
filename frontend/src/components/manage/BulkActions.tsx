@@ -114,7 +114,7 @@ export function SubscriptionBulkActions({ sel, run, onDone, zones }: Props<numbe
       {groups.length > 0 && <Btn onClick={() => group(false)}>− группа</Btn>}
       <Btn onClick={() => run({
         title: `Сбросить время: ${what}?`,
-        body: "Счётчик использованного времени в СКУД обнулится. Отменить нельзя.",
+        body: "Счётчик использованного времени в контроллере обнулится. Отменить нельзя.",
         confirmLabel: "Сбросить",
         danger: true,
         call: () => subscriptionsApi.bulk("reset_usage", ids),

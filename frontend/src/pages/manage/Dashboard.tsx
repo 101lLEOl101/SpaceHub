@@ -52,7 +52,7 @@ export default function ManageDashboard() {
         setRwError(null);
         setRwIssues(d.summary.with_issues);
       })
-      .catch((e) => setRwError(errText(e, "СКУД не ответила")));
+      .catch((e) => setRwError(errText(e, "Контроллер не ответил")));
   }, [setRwIssues]);
 
   useEffect(load, [load]);
@@ -116,7 +116,7 @@ export default function ManageDashboard() {
           to="/manage/acs"
           label="Сейчас в офисе"
           value={s?.online_now ?? (acsError ? "—" : "…")}
-          delta={s ? `учтено ${fmtDuration(s.usage_minutes)}` : acsError ? "панель недоступна" : undefined}
+          delta={s ? `учтено ${fmtDuration(s.usage_minutes)}` : acsError ? "контроллер недоступен" : undefined}
         />
       </div>
 
@@ -124,12 +124,12 @@ export default function ManageDashboard() {
         <div className="card__head">
           <div>
             <h3>
-              <span className={`acs-online__dot${acs ? " is-on" : ""}`} /> СКУД
+              <span className={`acs-online__dot${acs ? " is-on" : ""}`} /> Сверка пропусков
             </h3>
             <p className="section__hint">
               {acs
-                ? `Сверка с панелью · данные ${fmtAgo(acs.fetched_at)}`
-                : acsError ?? "Спрашиваю панель…"}
+                ? `QR-пропуска на входе · данные ${fmtAgo(acs.fetched_at)}`
+                : acsError ?? "Запрашиваю данные контроллера…"}
             </p>
           </div>
           <Link className="btn btn--ghost btn--small" to="/manage/acs">
@@ -145,7 +145,7 @@ export default function ManageDashboard() {
               </div>
               <div className="acs-health__nums">
                 <span>
-                  В СКУД <b>{s.panel_users}</b>
+                  В контроллере <b>{s.panel_users}</b>
                 </span>
                 <span>
                   Совпадений <b>{s.in_sync}</b>
@@ -194,7 +194,7 @@ export default function ManageDashboard() {
           <div className="card__head">
             <div>
               <h3>Группы доступа</h3>
-              <p className="section__hint">Абонементов в SpaceHub · резидентов в СКУД</p>
+              <p className="section__hint">Абонементов в SpaceHub · QR-пропусков в контроллере</p>
             </div>
             <Link className="btn btn--ghost btn--small" to="/manage/groups">
               Все →
@@ -212,7 +212,7 @@ export default function ManageDashboard() {
                     {srv.is_active ? (
                       <>
                         {srv.subscription_count} абон.
-                        {members != null && <span className="dim"> · {members} в СКУД</span>}
+                        {members != null && <span className="dim"> · {members} в контроллере</span>}
                       </>
                     ) : (
                       "выключен"

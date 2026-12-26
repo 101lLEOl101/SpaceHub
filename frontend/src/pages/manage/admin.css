@@ -995,7 +995,15 @@
 .admin .table .srv-chip { padding: 2px 8px; font-size: 11.5px; }
 
 
-.admin .acs-banner { margin-bottom: 14px; }
+.admin .acs-banner { display: block; margin-bottom: 14px; line-height: 1.55; }
+.admin .acs-banner summary { margin-top: 6px; cursor: pointer; font-weight: 600; }
+.admin .acs-banner details p { margin-top: 8px; color: var(--text); }
+.admin .acs-directions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.admin .acs-directions b { display: block; color: var(--accent-text); }
+@media (max-width: 760px) {
+  .admin .acs-directions { grid-template-columns: 1fr; gap: 0; }
+  .admin .acs-groups .card__head { flex-direction: column; align-items: flex-start; }
+}
 .admin .acs-who { display: flex; flex-direction: column; gap: 3px; }
 .admin .acs-who__owner { font-size: 12px; align-self: flex-start; }
 .admin .acs-issues, .drawer .acs-issues { display: flex; flex-wrap: wrap; gap: 4px; }

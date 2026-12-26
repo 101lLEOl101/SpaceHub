@@ -44,12 +44,12 @@ function reportText(r: SyncReport, who: string): string {
   const parts = [
     `создано ${r.created}`,
     `обновлено ${r.updated}`,
-    `отправлено в панель ${r.pushed}`,
+    `отправлено в контроллер ${r.pushed}`,
     `без изменений ${r.unchanged}`,
   ];
-  if (r.pending_push) parts.push(`ждут отправки в панель ${r.pending_push}`);
+  if (r.pending_push) parts.push(`ждут отправки в контроллер ${r.pending_push}`);
   if (r.conflicts.length) parts.push(`конфликтов ${r.conflicts.length}`);
-  if (r.errors.length) parts.push(`ошибок панели ${r.errors.length}`);
+  if (r.errors.length) parts.push(`ошибок контроллера ${r.errors.length}`);
   return `Синхронизация (${who}): ${parts.join(", ")}.`;
 }
 
@@ -77,7 +77,7 @@ export default function AccessControl() {
       acsApi
         .reconcile(refresh)
         .then(apply)
-        .catch((e) => setMsg({ kind: "err", text: errText(e, "СКУД не ответила") }))
+        .catch((e) => setMsg({ kind: "err", text: errText(e, "Контроллер не ответил") }))
         .finally(() => setLoading(false));
     },
     [apply],
@@ -101,7 +101,7 @@ export default function AccessControl() {
     try {
       const { report, reconcile } = await acsApi.sync(opts);
       apply(reconcile);
-      const who = opts.usernames ? `«${opts.usernames.join(", ")}»` : "вся панель";
+      const who = opts.usernames ? `«${opts.usernames.join(", ")}»` : "все пропуска";
       setMsg({ kind: report.errors.length ? "err" : "ok", text: reportText(report, who) });
       refreshCounters();
     } catch (e) {
@@ -117,7 +117,7 @@ export default function AccessControl() {
     if (
       toPanel > 0 &&
       !window.confirm(
-        `Отправить в СКУД ${toPanel} изм. из SpaceHub и записать в SpaceHub ${n?.pull ?? 0} изм. из панели? Конфликты (${n?.conflict ?? 0}) не трогаются.`,
+        `Отправить в контроллер ${toPanel} изм. из SpaceHub и записать в SpaceHub ${n?.pull ?? 0} изм. из контроллера? Конфликты (${n?.conflict ?? 0}) не трогаются.`,
       )
     )
       return;
@@ -127,8 +127,8 @@ export default function AccessControl() {
   const resolve = (row: AcsRow, field: AcsSyncField, side: AcsSyncSide) => {
     const verb =
       side === "spacehub"
-        ? "Отправить в панель значение из SpaceHub"
-        : "Записать в SpaceHub значение из панели";
+        ? "Отправить в контроллер значение из SpaceHub"
+        : "Записать в SpaceHub значение из контроллера";
     if (!window.confirm(`${verb} для ${row.username}?`)) return;
     void sync({
       usernames: [row.username],
@@ -147,7 +147,7 @@ export default function AccessControl() {
         site: q.name,
         panel_type: "acs",
         external_code: q.uuid,
-        description: "Заведён из сверки СКУД",
+        description: "Добавлен при сверке пропусков",
         is_active: true,
       });
       setMsg({
@@ -209,7 +209,7 @@ export default function AccessControl() {
   const columns: Column<AcsRow>[] = [
     {
       key: "user",
-      label: "Резидент панели",
+      label: "Пропуск и владелец",
       minWidth: 170,
       render: (r) => (
         <div className="acs-who">
@@ -229,7 +229,7 @@ export default function AccessControl() {
     {
       key: "sub",
       label: "Абонемент",
-      minWidth: 140,
+      minWidth: 114,
       render: (r) =>
         r.subscription ? (
           <button type="button" className="cell-link" onClick={() => setSubId(r.subscription!.id)}>
@@ -241,14 +241,14 @@ export default function AccessControl() {
     },
     {
       key: "status",
-      label: "Статус",
+      label: "На входе",
       minWidth: 120,
       render: (r) => <PanelStatus row={r} />,
     },
     {
       key: "online",
       label: "В офисе",
-      minWidth: 130,
+      minWidth: 106,
       render: (r) =>
         r.panel ? (
           <div className="acs-online">
@@ -265,13 +265,13 @@ export default function AccessControl() {
     {
       key: "groups",
       label: "Группы доступа",
-      minWidth: 180,
+      minWidth: 165,
       render: (r) => <GroupChips groups={r.groups} />,
     },
     {
       key: "sync",
       label: "Сверка данных",
-      minWidth: 260,
+      minWidth: 235,
       render: (r) => {
 
         const other = r.issues.filter(
@@ -318,12 +318,12 @@ export default function AccessControl() {
             disabled={busy !== null}
             title={
               pushes
-                ? "Применить изменения строки: изменения SpaceHub уйдут в панель, панели — в SpaceHub"
-                : "Записать в SpaceHub то, что сейчас в панели"
+                ? "Обновить записи для этого пропуска по указанным направлениям"
+                : "Принять данные контроллера для этого пропуска"
             }
             onClick={() => sync({ usernames: [r.username], push: pushes })}
           >
-            {busy === r.username ? "…" : pushes ? "Применить" : "Подтянуть"}
+            {busy === r.username ? "…" : pushes ? "Применить" : "Обновить SpaceHub"}
           </button>
         );
       },
@@ -335,11 +335,10 @@ export default function AccessControl() {
   return (
     <main className="admin-main">
       <div className="admin-title">
-        <h2>СКУД</h2>
+        <h2>Сверка QR-пропусков</h2>
         <LiveBadge />
         <span className="admin-title__hint">
-          сверка с панелью
-          {data && <> · данные {fmtAgo(data.fetched_at)}</>}
+          {data && <>данные {fmtAgo(data.fetched_at)}</>}
         </span>
         <div className="admin-title__actions">
           <button
@@ -354,16 +353,16 @@ export default function AccessControl() {
             type="button"
             className="btn btn--ghost btn--small"
             disabled={loading || busy !== null}
-            title="Записать в SpaceHub изменения из панели; в панель ничего не уходит"
+            title="Получить данные контроллера для всех пропусков. Сам контроллер останется без изменений."
             onClick={() => sync({})}
           >
-            {busy === "all" ? "Синхронизация…" : "⇣ Только из панели"}
+            {busy === "all" ? "Синхронизация…" : "⇣ Из контроллера"}
           </button>
           <button
             type="button"
             className="btn btn--small"
             disabled={loading || busy !== null || !s || s.sync.pull + s.sync.push + s.sync.merge === 0}
-            title="Применить изменения: изменения SpaceHub — в панель, изменения панели — в SpaceHub"
+            title="Обновить обе стороны по направлениям из таблицы. Конфликты останутся для ручной проверки."
             onClick={applyPlan}
           >
             {busy === "apply" ? "Применяю…" : "⇅ Применить изменения"}
@@ -372,8 +371,20 @@ export default function AccessControl() {
       </div>
 
       <div className="msg msg--info acs-banner">
-        <b>Сверка с системой контроля доступа.</b> Стрелки показывают, куда будут переданы изменения.
-        SpaceHub сравнивает обе версии с последним согласованным состоянием. Конфликты можно разрешить вручную.
+        <p><b>Почему пропуск может не сработать?</b> Контроллер на входе решает, открыть ли дверь.
+          Если в SpaceHub QR-код активен, а в контроллере выключен, пройти не получится.</p>
+        <details>
+          <summary>Как читать сверку и что изменят кнопки</summary>
+          <p>Система контроля и управления доступом (СКУД) объединяет считыватели и контроллер.
+            В демо их работу имитирует программа. Здесь сверяются статусы QR-пропусков и группы доступа.
+            Карты RFID находятся в разделе <Link to="/manage/passes">«Пропуска»</Link>.</p>
+          <div className="acs-directions">
+            <p><b>← В SpaceHub</b>Принять данные контроллера. Если на входе отключили пропуск, он исчезнет из кабинета резидента.</p>
+            <p><b>→ В контроллер</b>Передать настройки SpaceHub на вход. Это может разрешить или запретить проход.</p>
+            <p><b>⇄ Объединить</b>Совместить изменения групп доступа с обеих сторон. При конфликте выберите верную запись вручную.</p>
+          </div>
+          <p>Кнопка в строке меняет только этот пропуск. Кнопки «Из контроллера» и «Применить изменения» сверху работают со всеми пропусками, даже если включён фильтр.</p>
+        </details>
       </div>
 
       {msg && (
@@ -385,7 +396,7 @@ export default function AccessControl() {
       <div className="stats">
         <StatCard
           icon="users"
-          label="Пропусков в СКУД"
+          label="QR-пропусков в контроллере"
           value={s?.panel_users ?? "…"}
           delta={s ? `${s.spacehub_passes} пропусков в SpaceHub` : undefined}
         />
@@ -419,12 +430,12 @@ export default function AccessControl() {
           tone="accent"
           label="Сейчас в офисе"
           value={s?.online_now ?? "…"}
-          delta={s ? `учтено ${fmtDuration(s.usage_minutes)}` : undefined}
+          delta={s ? `QR и RFID · ${fmtDuration(s.usage_minutes)}` : undefined}
         />
       </div>
 
       {data && data.nodes.length > 0 && (
-        <div className="acs-nodes" aria-label="Филиалы панели">
+        <div className="acs-nodes" aria-label="Филиалы контроллера">
           {data.nodes.map((n) => (
             <span
               key={n.uuid}
@@ -443,7 +454,7 @@ export default function AccessControl() {
         <section className="card acs-groups">
           <div className="card__head">
             <div>
-              <h3>Группы доступа панели</h3>
+              <h3>Группы доступа на входе</h3>
               <p className="section__hint">
                 Чтобы включить группу в тариф, добавьте её в SpaceHub.
               </p>
@@ -464,15 +475,15 @@ export default function AccessControl() {
                     q.on_panel ? (
                       <span className="tag tag--green">в SpaceHub</span>
                     ) : (
-                      <span className="tag tag--red">нет в панели</span>
+                      <span className="tag tag--red">нет в контроллере</span>
                     )
                   ) : (
-                    <span className="tag tag--yellow">не заведён</span>
+                    <span className="tag tag--yellow">нет в SpaceHub</span>
                   )}
                 </div>
                 <div className="acs-group__meta">
                   <span>
-                    <b>{q.members ?? "—"}</b> резидентов
+                    Пропусков <b>{q.members ?? "—"}</b>
                   </span>
                   <span>
                     входов <b>{q.doors ?? "—"}</b>
@@ -495,7 +506,7 @@ export default function AccessControl() {
         </section>
       )}
 
-      <h3 className="admin-subtitle">Резиденты</h3>
+      <h3 className="admin-subtitle">QR-пропуска</h3>
       {data ? (
         <DataTable
           columns={columns}
@@ -503,7 +514,7 @@ export default function AccessControl() {
           rowKey={(r) => r.username}
           empty={
             view === "issues" || view === "plan"
-              ? "Расхождений нет — панель и SpaceHub совпадают"
+              ? "Расхождений нет — данные контроллера и SpaceHub совпадают"
               : "Ничего не найдено"
           }
           filters={
@@ -511,7 +522,7 @@ export default function AccessControl() {
               <SearchInput
                 value={search}
                 onChange={setSearch}
-                placeholder="Поиск: username, владелец, абонемент, группа…"
+                placeholder="Поиск по пропускам…"
               />
               <FilterChips
                 label="Фильтр сверки"
@@ -523,7 +534,7 @@ export default function AccessControl() {
           }
         />
       ) : (
-        !msg && <div className="table-wrap table-empty">Загружаю данные панели…</div>
+        !msg && <div className="table-wrap table-empty">Загружаю данные контроллера…</div>
       )}
 
       {view !== "all" && view !== "issues" && view !== "plan" && view !== "conflicts" && (

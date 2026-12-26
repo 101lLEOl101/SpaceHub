@@ -314,7 +314,7 @@ export default function PassRegistry() {
           offLabel="выключен"
           title={
             c.type === "mobile"
-              ? "Выключение = резидент DISABLED в СКУД; ключи сохраняются."
+              ? "Контроллер перестанет принимать этот пропуск. Его можно включить снова."
               : "Заблокировать RFID-карту."
           }
           confirmText={(next) =>
@@ -603,7 +603,7 @@ export default function PassRegistry() {
                     Пропуск активен
                   </Switch>
                   <small className="dim" style={{ display: "block", marginTop: 4 }}>
-                    Выключение применяется и в панели (резидент СКУД DISABLED).
+                    Если выключить пропуск, контроллер перестанет его принимать.
                   </small>
                 </div>
               </div>
